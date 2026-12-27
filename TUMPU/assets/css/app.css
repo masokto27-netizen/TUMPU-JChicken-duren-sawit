@@ -1,0 +1,302 @@
+/* Tumpu - Operasional & Pelaporan Harian JChicken */
+
+:root {
+  --tumpu-primary: #0F766E;
+  --tumpu-primary-dark: #115E59;
+  --tumpu-primary-light: #CCFBF1;
+  --tumpu-primary-soft: #F0FDFA;
+  --tumpu-bg: #F8FAFC;
+  --tumpu-surface: #FFFFFF;
+  --tumpu-text: #0F172A;
+  --tumpu-muted: #64748B;
+  --tumpu-border: #E2E8F0;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--tumpu-bg);
+  color: var(--tumpu-text);
+  overflow-x: hidden;
+}
+
+/* Safe area helpers untuk iOS (notch & home indicator) */
+.safe-top {
+  padding-top: max(env(safe-area-inset-top), 0px);
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 10px);
+}
+
+.page-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 36rem; /* 576px - nyaman di HP & desktop */
+  margin-left: auto;
+  margin-right: auto;
+  background-color: var(--tumpu-bg);
+  position: relative;
+}
+
+@media (min-width: 640px) {
+  body {
+    background-color: #E2E8F0;
+  }
+  .page-shell {
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.06), 0 18px 40px rgba(15, 23, 42, 0.08);
+  }
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 36rem;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--tumpu-border);
+  z-index: 40;
+  padding-bottom: max(env(safe-area-inset-bottom), 8px);
+}
+
+.page-content-padded {
+  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Touch-friendly form inputs */
+.tumpu-input {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 0.75rem;
+  border: 1px solid #CBD5E1;
+  background-color: #FFFFFF;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.95rem;
+  color: #0F172A;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tumpu-input:focus {
+  outline: none;
+  border-color: var(--tumpu-primary);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+}
+
+.tumpu-btn {
+  min-height: 48px;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.tumpu-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.tumpu-btn-primary {
+  background-color: var(--tumpu-primary);
+  color: #FFFFFF;
+}
+
+.tumpu-btn-primary:hover:not(:disabled) {
+  background-color: var(--tumpu-primary-dark);
+}
+
+.tumpu-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Komponen Slide-to-Submit */
+.slide-submit {
+  position: relative;
+  width: 100%;
+  height: 56px;
+  border-radius: 9999px;
+  background-color: #0F766E;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  box-shadow: 0 8px 20px -6px rgba(15, 118, 110, 0.45);
+}
+
+.slide-submit.is-disabled {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.slide-submit-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 56px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #115E59 0%, #0D9488 100%);
+  pointer-events: none;
+  transition: width 0.2s ease;
+}
+
+.slide-submit.is-dragging .slide-submit-fill,
+.slide-submit.is-dragging .slide-submit-handle {
+  transition: none;
+}
+
+.slide-submit-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 44px;
+  padding-right: 16px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.95);
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.slide-submit-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 1) 50%,
+    rgba(255, 255, 255, 0.72) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: tumpuShimmer 2.2s linear infinite;
+}
+
+@keyframes tumpuShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.slide-submit-handle {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  background-color: #FFFFFF;
+  color: #0F766E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+  transition: left 0.2s ease, transform 0.15s ease;
+  z-index: 2;
+}
+
+.slide-submit-handle:active {
+  cursor: grabbing;
+  transform: scale(0.96);
+}
+
+.slide-submit.is-loading .slide-submit-label,
+.slide-submit.is-done .slide-submit-label {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.slide-submit.is-done {
+  background-color: #059669;
+}
+
+.slide-submit.is-done .slide-submit-fill {
+  width: 100% !important;
+  background: #059669;
+}
+
+/* Custom subtle scrollbar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Fade in helper */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.25s ease-out both;
+}
+
+/* Spinner */
+.tumpu-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #FFFFFF;
+  border-radius: 9999px;
+  animation: tumpuSpin 0.7s linear infinite;
+}
+
+.tumpu-spinner-dark {
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid rgba(15, 118, 110, 0.2);
+  border-top-color: #0F766E;
+  border-radius: 9999px;
+  animation: tumpuSpin 0.7s linear infinite;
+}
+
+@keyframes tumpuSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Toast */
+#tumpu-toast-container {
+  position: fixed;
+  top: max(env(safe-area-inset-top), 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 24px);
+  max-width: 32rem;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.tumpu-toast {
+  pointer-events: auto;
+  border-radius: 0.85rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.18);
+  animation: fadeUp 0.2s ease-out both;
+}

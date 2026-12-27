@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Masuk — Tumpu | JChicken</title>
+  <meta name="description" content="Masuk ke aplikasi operasional & pelaporan harian JChicken (Tumpu)." />
+  <meta name="theme-color" content="#0F766E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tumpu" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/css/app.css" />
+</head>
+<body>
+  <div class="page-shell flex flex-col justify-between bg-[#F8FAFC] safe-top safe-bottom">
+    <main class="flex-1 flex flex-col justify-center px-5 py-8">
+      <!-- Brand Header -->
+      <div class="text-center mb-8 animate-fade-up">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-[#0F766E] shadow-lg shadow-teal-900/20 flex items-center justify-center mb-4">
+          <img src="./assets/icons/icon.svg" alt="Logo Tumpu" class="w-12 h-12" />
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Tumpu</h1>
+        <p class="text-sm text-slate-500 mt-1">Operasional &amp; Pelaporan Harian <span class="font-semibold text-[#0F766E]">JChicken</span></p>
+      </div>
+
+      <!-- Warning if config.js still has placeholder -->
+      <div id="config-warning" class="hidden mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 animate-fade-up">
+        <div class="flex items-start gap-2.5">
+          <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+          <div>
+            <p class="font-semibold">Konfigurasi Supabase belum diisi</p>
+            <p class="mt-0.5 text-amber-700">Buka file <code class="font-mono bg-amber-100 px-1 rounded">config.js</code> lalu isi <code class="font-mono bg-amber-100 px-1 rounded">SUPABASE_URL</code> dan <code class="font-mono bg-amber-100 px-1 rounded">SUPABASE_ANON_KEY</code> agar login dapat berfungsi.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Login Card -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 animate-fade-up">
+        <h2 class="text-lg font-bold text-slate-900">Masuk ke Akun</h2>
+        <p class="text-sm text-slate-500 mt-0.5 mb-5">Gunakan email dan kata sandi yang terdaftar.</p>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5">Email</label>
+            <input
+              id="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="nama@jchicken.id"
+              class="tumpu-input"
+            />
+          </div>
+
+          <div>
+            <label for="password" class="block text-sm font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
+            <div class="relative">
+              <input
+                id="password"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="Masukkan kata sandi"
+                class="tumpu-input pr-12"
+              />
+              <button
+                type="button"
+                id="toggle-password"
+                class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700"
+                aria-label="Tampilkan kata sandi"
+              >
+                <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="login-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-sm text-rose-700"></div>
+
+          <button id="login-btn" type="submit" class="tumpu-btn tumpu-btn-primary w-full text-base mt-2">
+            <span>Masuk</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Install hint -->
+      <p class="text-center text-xs text-slate-400 mt-6 px-4">
+        Dapat dipasang sebagai aplikasi di Android &amp; iOS melalui menu <strong>Tambahkan ke Layar Utama</strong>.
+      </p>
+    </main>
+
+    <footer class="text-center py-4 text-xs text-slate-400">
+      &copy; <span id="year"></span> Tumpu &bull; JChicken Internal
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./assets/js/app.js"></script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    (async function initLogin() {
+      const warningEl = document.getElementById("config-warning");
+      const formEl = document.getElementById("login-form");
+      const errEl = document.getElementById("login-error");
+      const btnEl = document.getElementById("login-btn");
+      const passInput = document.getElementById("password");
+      const toggleBtn = document.getElementById("toggle-password");
+
+      toggleBtn.addEventListener("click", () => {
+        const isPass = passInput.type === "password";
+        passInput.type = isPass ? "text" : "password";
+      });
+
+      if (!Tumpu.isConfigured()) {
+        warningEl.classList.remove("hidden");
+        return;
+      }
+
+      // Jika sudah login, langsung ke Beranda
+      const ctx = await Tumpu.getCurrentSessionAndProfile();
+      if (ctx.session && ctx.user) {
+        location.replace("index.html");
+        return;
+      }
+
+      formEl.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errEl.classList.add("hidden");
+        const email = document.getElementById("email").value.trim();
+        const password = passInput.value;
+
+        btnEl.disabled = true;
+        btnEl.innerHTML = `<span class="tumpu-spinner"></span><span>Memverifikasi...</span>`;
+
+        try {
+          const sb = Tumpu.getSupabase();
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) {
+            throw new Error(error.message === "Invalid login credentials"
+              ? "Email atau kata sandi salah."
+              : error.message);
+          }
+
+          // Ambil role dan nama_lengkap dari tabel profiles berdasarkan user.id
+          if (data?.user?.id) {
+            await sb
+              .from("profiles")
+              .select("role, nama_lengkap")
+              .eq("id", data.user.id)
+              .single();
+          }
+
+          Tumpu.showToast("Berhasil masuk! Mengalihkan...", "success");
+          location.replace("index.html");
+        } catch (err) {
+          errEl.textContent = err.message || "Gagal masuk. Silakan coba lagi.";
+          errEl.classList.remove("hidden");
+          btnEl.disabled = false;
+          btnEl.innerHTML = `<span>Masuk</span>`;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

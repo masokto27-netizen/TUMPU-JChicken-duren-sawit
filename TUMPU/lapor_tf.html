@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Laporan TF In/Out — Tumpu | JChicken</title>
+  <meta name="theme-color" content="#0F766E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tumpu" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/css/app.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 safe-top">
+      <div class="px-4 py-3 flex items-center gap-3">
+        <a href="lapor.html" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700" aria-label="Kembali">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+        </a>
+        <div>
+          <h1 class="text-base font-extrabold text-slate-900">Laporan TF In / Out</h1>
+          <p class="text-xs text-slate-500">Transfer barang antar cabang JChicken</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="px-4 py-5 page-content-padded">
+      <form id="tf-form" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-4 animate-fade-up" novalidate>
+        <!-- Jenis TF toggle -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Jenis Transfer <span class="text-rose-500">*</span></label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-jenis="TF In" class="jenis-btn tumpu-btn border-2 border-[#0F766E] bg-teal-50 text-[#0F766E] font-bold">
+              TF In (Masuk)
+            </button>
+            <button type="button" data-jenis="TF Out" class="jenis-btn tumpu-btn border-2 border-slate-200 bg-white text-slate-600 font-semibold">
+              TF Out (Keluar)
+            </button>
+          </div>
+          <input id="jenis_tf" type="hidden" value="TF In" />
+        </div>
+
+        <div>
+          <label for="kategori" class="block text-sm font-semibold text-slate-700 mb-1.5">Kategori <span class="text-rose-500">*</span></label>
+          <select id="kategori" required class="tumpu-input"></select>
+        </div>
+
+        <div>
+          <label for="nama_barang" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Barang <span class="text-rose-500">*</span></label>
+          <input id="nama_barang" type="text" required placeholder="Contoh: Minyak goreng / Saus keju" class="tumpu-input" />
+        </div>
+
+        <div class="grid grid-cols-5 gap-2.5">
+          <div class="col-span-3">
+            <label for="jumlah" class="block text-sm font-semibold text-slate-700 mb-1.5">Jumlah <span class="text-rose-500">*</span></label>
+            <input id="jumlah" type="number" step="0.01" min="0.01" required placeholder="0" class="tumpu-input" />
+          </div>
+          <div class="col-span-2">
+            <label for="satuan" class="block text-sm font-semibold text-slate-700 mb-1.5">Satuan <span class="text-rose-500">*</span></label>
+            <select id="satuan" required class="tumpu-input"></select>
+          </div>
+        </div>
+
+        <div>
+          <label for="cabang_tujuan" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            <span id="label-cabang">Cabang Asal (Pengirim)</span> <span class="text-rose-500">*</span>
+          </label>
+          <select id="cabang_tujuan" required class="tumpu-input"></select>
+        </div>
+
+        <div>
+          <label for="status_tf" class="block text-sm font-semibold text-slate-700 mb-1.5">Status Transfer <span class="text-rose-500">*</span></label>
+          <select id="status_tf" required class="tumpu-input"></select>
+        </div>
+
+        <div>
+          <label for="catatan" class="block text-sm font-semibold text-slate-700 mb-1.5">Catatan (Opsional)</label>
+          <input id="catatan" type="text" placeholder="Contoh: Dikirim via driver shift sore" class="tumpu-input" />
+        </div>
+
+        <!-- Foto Kamera / Galeri -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+            Foto Bukti (Kamera / Galeri) <span class="text-rose-500">*</span>
+          </label>
+          <label for="foto" class="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-slate-300 bg-slate-50 rounded-2xl p-5 cursor-pointer hover:border-[#0F766E] hover:bg-teal-50/40 transition">
+            <div class="w-12 h-12 rounded-2xl bg-slate-200 text-slate-700 flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
+            </div>
+            <span class="text-sm font-bold text-slate-800">Ambil Foto atau Pilih dari Galeri</span>
+            <span class="text-xs text-slate-500">Format JPG, PNG, atau WebP</span>
+          </label>
+          <input id="foto" type="file" accept="image/*" required class="hidden" />
+
+          <div id="foto-preview" class="hidden mt-3 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+            <img id="foto-img" src="" alt="Preview foto TF" class="w-full max-h-60 object-cover" />
+            <p id="foto-info" class="px-3 py-2 text-xs text-slate-600 truncate"></p>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <div id="slide-submit-tf"></div>
+          <p class="text-[11px] text-center text-slate-400 mt-2">Geser tombol ke kanan untuk mengirim laporan</p>
+        </div>
+      </form>
+    </main>
+
+    <div id="tumpu-bottom-nav"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./assets/js/app.js"></script>
+  <script src="./assets/js/slide-submit.js"></script>
+  <script>
+    (async function () {
+      const ctx = await Tumpu.requireAuth();
+      if (!ctx) return;
+
+      const { user, profile } = ctx;
+      Tumpu.renderBottomNav("lapor", profile.role);
+
+      Tumpu.populateSelect(document.getElementById("kategori"), TUMPU_CONFIG.TF_CATEGORIES, "Pilih kategori...");
+      Tumpu.populateSelect(document.getElementById("satuan"), TUMPU_CONFIG.TF_UNITS);
+      Tumpu.populateSelect(document.getElementById("cabang_tujuan"), TUMPU_CONFIG.BRANCHES, "Pilih cabang...");
+
+      const jenisInput = document.getElementById("jenis_tf");
+      const statusSelect = document.getElementById("status_tf");
+      const labelCabang = document.getElementById("label-cabang");
+      const jenisBtns = document.querySelectorAll(".jenis-btn");
+
+      function updateStatusOptions(jenis) {
+        if (jenis === "TF In") {
+          labelCabang.textContent = "Cabang Asal (Pengirim)";
+          Tumpu.populateSelect(statusSelect, ["Pinjam", "Pengembalian"]);
+        } else {
+          labelCabang.textContent = "Cabang Tujuan (Penerima)";
+          Tumpu.populateSelect(statusSelect, ["Meminjamkan", "Mengembalikan"]);
+        }
+      }
+      updateStatusOptions("TF In");
+
+      jenisBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-jenis");
+          jenisInput.value = val;
+          jenisBtns.forEach((b) => {
+            const active = b.getAttribute("data-jenis") === val;
+            b.classList.toggle("border-[#0F766E]", active);
+            b.classList.toggle("bg-teal-50", active);
+            b.classList.toggle("text-[#0F766E]", active);
+            b.classList.toggle("font-bold", active);
+            b.classList.toggle("border-slate-200", !active);
+            b.classList.toggle("bg-white", !active);
+            b.classList.toggle("text-slate-600", !active);
+            b.classList.toggle("font-semibold", !active);
+          });
+          updateStatusOptions(val);
+        });
+      });
+
+      const fotoInput = document.getElementById("foto");
+      Tumpu.bindPhotoPreview(
+        fotoInput,
+        document.getElementById("foto-preview"),
+        document.getElementById("foto-img"),
+        document.getElementById("foto-info")
+      );
+
+      TumpuSlideSubmit.init(document.getElementById("slide-submit-tf"), {
+        label: "Geser untuk Kirim TF In/Out",
+        loadingLabel: "Mengupload foto & menyimpan...",
+        doneLabel: "TF Terkirim!",
+        onConfirm: async () => {
+          const jenis_tf = jenisInput.value;
+          const kategori = document.getElementById("kategori").value.trim();
+          const nama_barang = document.getElementById("nama_barang").value.trim();
+          const jumlah = parseFloat(document.getElementById("jumlah").value);
+          const satuan = document.getElementById("satuan").value;
+          const cabang_tujuan = document.getElementById("cabang_tujuan").value;
+          const status_tf = statusSelect.value;
+          const catatan = document.getElementById("catatan").value.trim();
+          const file = fotoInput.files && fotoInput.files[0];
+
+          if (!kategori || !nama_barang || !jumlah || jumlah <= 0 || !cabang_tujuan || !status_tf) {
+            Tumpu.showToast("Lengkapi semua kolom wajib terlebih dahulu.", "warning");
+            return false;
+          }
+          if (!file) {
+            Tumpu.showToast("Foto bukti transfer wajib diunggah.", "warning");
+            return false;
+          }
+
+          try {
+            const uploaded = await Tumpu.uploadPhoto(file, "tf");
+            const sb = Tumpu.getSupabase();
+            const { error } = await sb.from("laporan_tf").insert({
+              user_id: user.id,
+              nama_pelapor: profile.nama_lengkap || user.email,
+              jenis_tf,
+              kategori,
+              nama_barang,
+              jumlah,
+              satuan,
+              cabang_tujuan,
+              status_tf,
+              catatan: catatan || null,
+              foto_url: uploaded.publicUrl,
+              status_verifikasi: "Pending"
+            });
+
+            if (error) throw new Error(error.message);
+
+            Tumpu.showToast("Laporan TF In/Out berhasil dikirim!", "success");
+            setTimeout(() => {
+              location.replace("riwayat.html?tab=tf");
+            }, 900);
+            return true;
+          } catch (err) {
+            Tumpu.showToast(err.message || "Gagal mengirim laporan.", "error", 4500);
+            return false;
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

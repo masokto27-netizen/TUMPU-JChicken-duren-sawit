@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kelola Akun — Tumpu | JChicken</title>
+  <meta name="theme-color" content="#0F766E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tumpu" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/css/app.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 safe-top">
+      <div class="px-4 py-3 flex items-center gap-3">
+        <a href="operasional.html" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700" aria-label="Kembali">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+        </a>
+        <div>
+          <h1 class="text-base font-extrabold text-slate-900">Kelola Akun</h1>
+          <p class="text-xs text-slate-500">Khusus Admin — tambah akun Crew atau Admin baru</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="px-4 py-5 page-content-padded space-y-5">
+      <!-- Form Buat Akun Baru -->
+      <section class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 animate-fade-up">
+        <h2 class="text-base font-bold text-slate-900">Tambah Akun Baru</h2>
+        <p class="text-xs text-slate-500 mt-0.5 mb-4">
+          Menggunakan <em>secondary client</em> (<code class="font-mono bg-slate-100 px-1 rounded">persistSession: false</code>) agar sesi Admin Anda tidak ter-logout.
+        </p>
+
+        <form id="create-account-form" class="space-y-3.5">
+          <div>
+            <label for="nama_lengkap" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-rose-500">*</span></label>
+            <input id="nama_lengkap" type="text" required placeholder="Contoh: Budi Santoso" class="tumpu-input" />
+          </div>
+
+          <div>
+            <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5">Email <span class="text-rose-500">*</span></label>
+            <input id="email" type="email" required placeholder="budi@jchicken.id" class="tumpu-input" />
+          </div>
+
+          <div>
+            <label for="password" class="block text-sm font-semibold text-slate-700 mb-1.5">Kata Sandi Sementara <span class="text-rose-500">*</span></label>
+            <input id="password" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="tumpu-input" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="role" class="block text-sm font-semibold text-slate-700 mb-1.5">Role <span class="text-rose-500">*</span></label>
+              <select id="role" required class="tumpu-input">
+                <option value="user">user (Crew)</option>
+                <option value="admin">admin (Manajer / BA)</option>
+              </select>
+            </div>
+            <div>
+              <label for="cabang" class="block text-sm font-semibold text-slate-700 mb-1.5">Cabang</label>
+              <select id="cabang" class="tumpu-input"></select>
+            </div>
+          </div>
+
+          <div id="create-feedback" class="hidden rounded-xl px-3.5 py-2.5 text-sm"></div>
+
+          <button id="create-btn" type="submit" class="tumpu-btn tumpu-btn-primary w-full mt-1">
+            <span>Buat Akun Sekarang</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Daftar Akun -->
+      <section class="animate-fade-up">
+        <div class="flex items-center justify-between mb-3 px-0.5">
+          <h2 class="text-sm font-bold text-slate-900">Daftar Akun Terdaftar</h2>
+          <button id="reload-users-btn" type="button" class="text-xs font-semibold text-[#0F766E]">Muat ulang</button>
+        </div>
+        <div id="users-list" class="space-y-2.5">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 flex items-center justify-center gap-2 text-sm text-slate-500">
+            <span class="tumpu-spinner-dark"></span>
+            <span>Memuat daftar akun...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tombol Keluar (Log Out) -->
+      <section class="pt-2 animate-fade-up">
+        <button id="logout-btn" type="button" class="tumpu-btn w-full bg-rose-600 hover:bg-rose-700 text-white shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
+          <span>Keluar (Log Out)</span>
+        </button>
+      </section>
+    </main>
+
+    <div id="tumpu-bottom-nav"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./assets/js/app.js"></script>
+  <script>
+    (async function () {
+      const ctx = await Tumpu.requireAuth({ adminOnly: true });
+      if (!ctx) return;
+
+      Tumpu.renderBottomNav("kelola_akun", ctx.profile.role);
+      Tumpu.populateSelect(document.getElementById("cabang"), TUMPU_CONFIG.BRANCHES, "Semua / Belum dipilih");
+
+      const formEl = document.getElementById("create-account-form");
+      const btnEl = document.getElementById("create-btn");
+      const feedbackEl = document.getElementById("create-feedback");
+      const usersListEl = document.getElementById("users-list");
+
+      function showFeedback(message, isError = false) {
+        feedbackEl.className = isError
+          ? "rounded-xl px-3.5 py-2.5 text-sm bg-rose-50 border border-rose-200 text-rose-700"
+          : "rounded-xl px-3.5 py-2.5 text-sm bg-emerald-50 border border-emerald-200 text-emerald-700";
+        feedbackEl.textContent = message;
+        feedbackEl.classList.remove("hidden");
+      }
+
+      async function loadUsers() {
+        usersListEl.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 flex items-center justify-center gap-2 text-sm text-slate-500">
+            <span class="tumpu-spinner-dark"></span>
+            <span>Memuat daftar akun...</span>
+          </div>
+        `;
+        try {
+          const sb = Tumpu.getSupabase();
+          const { data, error } = await sb
+            .from("profiles")
+            .select("id, nama_lengkap, email, role, cabang, created_at")
+            .order("created_at", { ascending: false });
+
+          if (error) throw new Error(error.message);
+
+          if (!data || data.length === 0) {
+            usersListEl.innerHTML = `
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-6 text-center text-sm text-slate-500">
+                Belum ada data profil akun.
+              </div>
+            `;
+            return;
+          }
+
+          usersListEl.innerHTML = data
+            .map((u) => {
+              const isAdm = u.role === "admin";
+              return `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-slate-900 truncate">${Tumpu.escapeHtml(u.nama_lengkap || "-")}</p>
+                    <p class="text-xs text-slate-500 truncate">${Tumpu.escapeHtml(u.email || "-")}${u.cabang ? " • " + Tumpu.escapeHtml(u.cabang) : ""}</p>
+                  </div>
+                  <span class="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold uppercase ${
+                    isAdm
+                      ? "bg-teal-50 text-[#0F766E] border border-teal-200"
+                      : "bg-slate-100 text-slate-600 border border-slate-200"
+                  }">${isAdm ? "Admin" : "Crew"}</span>
+                </div>
+              `;
+            })
+            .join("");
+        } catch (err) {
+          usersListEl.innerHTML = `
+            <div class="bg-rose-50 rounded-2xl border border-rose-200 p-4 text-sm text-rose-700">
+              Gagal memuat daftar akun: ${Tumpu.escapeHtml(err.message)}
+            </div>
+          `;
+        }
+      }
+
+      formEl.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        feedbackEl.classList.add("hidden");
+
+        const nama_lengkap = document.getElementById("nama_lengkap").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const role = document.getElementById("role").value;
+        const cabang = document.getElementById("cabang").value;
+
+        if (!nama_lengkap || !email || password.length < 6) {
+          showFeedback("Pastikan nama, email, dan kata sandi (min. 6 karakter) valid.", true);
+          return;
+        }
+
+        btnEl.disabled = true;
+        btnEl.innerHTML = `<span class="tumpu-spinner"></span><span>Membuat akun...</span>`;
+
+        try {
+          // 1. Buat akun Auth lewat secondary client (persistSession: false)
+          const secondarySb = Tumpu.getSecondarySupabase();
+          const { data: signUpData, error: signUpError } = await secondarySb.auth.signUp({
+            email,
+            password,
+            options: {
+              data: { nama_lengkap, role, cabang }
+            }
+          });
+
+          if (signUpError) throw new Error(signUpError.message);
+          if (!signUpData?.user?.id) {
+            throw new Error("Akun tidak mengembalikan ID pengguna. Periksa pengaturan Email Confirm di Supabase.");
+          }
+
+          // 2. Simpan data ke tabel profiles menggunakan client utama (sesi Admin tetap aktif)
+          const mainSb = Tumpu.getSupabase();
+          const { error: profileError } = await mainSb.from("profiles").upsert({
+            id: signUpData.user.id,
+            nama_lengkap,
+            email,
+            role,
+            cabang: cabang || null
+          });
+
+          if (profileError) {
+            throw new Error("Akun Auth berhasil dibuat, namun gagal menyimpan profiles: " + profileError.message);
+          }
+
+          showFeedback(`Akun "${nama_lengkap}" (${role}) berhasil dibuat! Sesi Admin Anda tetap aktif.`, false);
+          Tumpu.showToast("Akun baru berhasil ditambahkan!", "success");
+          formEl.reset();
+          loadUsers();
+        } catch (err) {
+          showFeedback(err.message || "Gagal membuat akun baru.", true);
+        } finally {
+          btnEl.disabled = false;
+          btnEl.innerHTML = `<span>Buat Akun Sekarang</span>`;
+        }
+      });
+
+      document.getElementById("reload-users-btn").addEventListener("click", loadUsers);
+      document.getElementById("logout-btn").addEventListener("click", () => {
+        if (confirm("Yakin ingin keluar dari akun Tumpu?")) {
+          Tumpu.signOut();
+        }
+      });
+      loadUsers();
+    })();
+  </script>
+</body>
+</html>

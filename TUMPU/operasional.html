@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Operasional — Tumpu | JChicken</title>
+  <meta name="theme-color" content="#0F766E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tumpu" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/css/app.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 safe-top">
+      <div class="px-5 py-4">
+        <h1 class="text-lg font-extrabold text-slate-900">Operasional</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Profil akun, cabang, dan pengaturan aplikasi</p>
+      </div>
+    </header>
+
+    <main class="px-4 py-5 page-content-padded space-y-4">
+      <!-- Profil Card -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 animate-fade-up">
+        <div class="flex items-center gap-3.5">
+          <div id="avatar-initials" class="w-14 h-14 rounded-2xl bg-[#0F766E] text-white font-extrabold text-lg flex items-center justify-center shrink-0">
+            ?
+          </div>
+          <div class="min-w-0 flex-1">
+            <h2 id="profile-name" class="text-base font-bold text-slate-900 truncate">Memuat...</h2>
+            <p id="profile-email" class="text-xs text-slate-500 truncate">...</p>
+            <div class="flex items-center gap-2 mt-1.5">
+              <span id="profile-role" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-[#0F766E] border border-teal-200 uppercase">...</span>
+              <span id="profile-cabang" class="text-[11px] text-slate-500 truncate"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Menu -->
+      <section id="admin-section" class="hidden animate-fade-up">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1 mb-2">Menu Admin / Manajer</h3>
+        <a href="kelola_akun.html" class="flex items-center justify-between gap-3 bg-white rounded-2xl border border-teal-200 p-4 shadow-sm hover:bg-teal-50/50 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-teal-50 text-[#0F766E] flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM3 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 019.374 21c-2.331 0-4.512-.645-6.374-1.766z"/></svg>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-slate-900">Kelola Akun</p>
+              <p class="text-xs text-slate-500">Buat akun Crew atau Admin baru</p>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+        </a>
+      </section>
+
+      <!-- Install PWA -->
+      <section id="pwa-section" class="bg-teal-50 border border-teal-200/80 rounded-2xl p-4 animate-fade-up">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#0F766E] text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 class="text-sm font-bold text-slate-900">Pasang Aplikasi Tumpu</h3>
+            <p class="text-xs text-teal-900/80 mt-0.5">Tambahkan ke layar utama agar lebih cepat dibuka seperti aplikasi native.</p>
+            <button id="pwa-install-btn" type="button" class="hidden mt-3 tumpu-btn tumpu-btn-primary !min-h-[42px] px-4 text-xs">
+              Install Sekarang
+            </button>
+            <p id="pwa-ios-hint" class="text-[11px] text-teal-800 mt-2">
+              <strong>iOS (Safari):</strong> Ketuk ikon Bagikan &rarr; <em>Tambahkan ke Layar Utama</em>.<br/>
+              <strong>Android (Chrome):</strong> Ketuk menu titik tiga &rarr; <em>Install aplikasi</em>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Daftar 7 Cabang -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 animate-fade-up">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Daftar 7 Cabang JChicken</h3>
+        <ul id="branch-list" class="grid grid-cols-2 gap-2 text-xs"></ul>
+      </section>
+
+      <!-- Logout -->
+      <section class="animate-fade-up">
+        <button id="logout-btn" type="button" class="tumpu-btn w-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
+          <span>Keluar dari Akun</span>
+        </button>
+      </section>
+    </main>
+
+    <div id="tumpu-bottom-nav"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./assets/js/app.js"></script>
+  <script>
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById("pwa-install-btn");
+      if (btn) btn.classList.remove("hidden");
+    });
+
+    (async function () {
+      const ctx = await Tumpu.requireAuth();
+      if (!ctx) return;
+
+      const { user, profile } = ctx;
+      const isAdmin = profile.role === "admin";
+      Tumpu.renderBottomNav("operasional", profile.role);
+
+      const displayName = profile.nama_lengkap || user.email;
+      const initials = displayName
+        .split(" ")
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((w) => w[0].toUpperCase())
+        .join("");
+
+      document.getElementById("avatar-initials").textContent = initials || "T";
+      document.getElementById("profile-name").textContent = displayName;
+      document.getElementById("profile-email").textContent = user.email || "";
+      document.getElementById("profile-role").textContent = isAdmin ? "Admin / Manajer" : "Crew";
+      document.getElementById("profile-cabang").textContent = profile.cabang || "";
+
+      if (isAdmin) {
+        document.getElementById("admin-section").classList.remove("hidden");
+      }
+
+      document.getElementById("branch-list").innerHTML = TUMPU_CONFIG.BRANCHES.map(
+        (b, idx) => `
+          <li class="flex items-center gap-2 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5 text-slate-700 font-medium">
+            <span class="w-5 h-5 rounded-full bg-teal-100 text-[#0F766E] text-[10px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+            <span class="truncate">${Tumpu.escapeHtml(b)}</span>
+          </li>
+        `
+      ).join("");
+
+      document.getElementById("pwa-install-btn").addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === "accepted") {
+          Tumpu.showToast("Tumpu sedang dipasang ke perangkat Anda.", "success");
+        }
+        deferredPrompt = null;
+        document.getElementById("pwa-install-btn").classList.add("hidden");
+      });
+
+      document.getElementById("logout-btn").addEventListener("click", () => {
+        if (confirm("Yakin ingin keluar dari akun Tumpu?")) {
+          Tumpu.signOut();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

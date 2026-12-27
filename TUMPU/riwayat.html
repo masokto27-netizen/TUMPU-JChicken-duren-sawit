@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Riwayat Laporan — Tumpu | JChicken</title>
+  <meta name="theme-color" content="#0F766E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tumpu" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/css/app.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 safe-top">
+      <div class="px-4 pt-4 pb-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h1 class="text-lg font-extrabold text-slate-900">Riwayat Laporan</h1>
+            <p id="riwayat-subtitle" class="text-xs text-slate-500">Memuat...</p>
+          </div>
+          <button id="refresh-btn" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700" aria-label="Muat ulang">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+          </button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="grid grid-cols-4 gap-1.5 mt-3 bg-slate-100 p-1 rounded-xl">
+          <button type="button" data-tab="waste" class="tab-btn min-h-[38px] rounded-lg text-xs font-bold transition">Waste</button>
+          <button type="button" data-tab="tf" class="tab-btn min-h-[38px] rounded-lg text-xs font-bold transition">TF In/Out</button>
+          <button type="button" data-tab="meal" class="tab-btn min-h-[38px] rounded-lg text-xs font-bold transition">Meal</button>
+          <button type="button" data-tab="sales" class="tab-btn min-h-[38px] rounded-lg text-xs font-bold transition">Sales</button>
+        </div>
+      </div>
+
+      <!-- Filter Tanggal -->
+      <div class="px-4 py-2.5 border-t border-slate-100 flex items-center gap-2">
+        <input id="filter-date" type="date" class="tumpu-input !min-h-[40px] !py-1.5 !text-xs flex-1" aria-label="Filter tanggal" />
+        <button id="btn-today" type="button" class="px-3 min-h-[40px] rounded-xl bg-teal-50 text-[#0F766E] border border-teal-200 text-xs font-bold whitespace-nowrap">Hari Ini</button>
+        <button id="btn-all-dates" type="button" class="px-3 min-h-[40px] rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold whitespace-nowrap">Semua</button>
+      </div>
+    </header>
+
+    <main class="px-4 py-4 page-content-padded">
+      <div id="list-container" class="space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 flex items-center justify-center gap-2.5 text-sm text-slate-500">
+          <span class="tumpu-spinner-dark"></span>
+          <span>Memuat data riwayat...</span>
+        </div>
+      </div>
+    </main>
+
+    <div id="tumpu-bottom-nav"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./assets/js/app.js"></script>
+  <script>
+    (async function () {
+      const ctx = await Tumpu.requireAuth();
+      if (!ctx) return;
+
+      const { user, profile } = ctx;
+      const isAdmin = profile.role === "admin";
+      Tumpu.renderBottomNav("riwayat", profile.role);
+
+      document.getElementById("riwayat-subtitle").textContent = isAdmin
+        ? "Mode Admin — menampilkan semua laporan"
+        : "Menampilkan laporan milik Anda";
+
+      const TAB_MAP = {
+        waste: { table: "laporan_waste", label: "Waste" },
+        tf: { table: "laporan_tf", label: "TF In/Out" },
+        meal: { table: "laporan_meal", label: "Meal Karyawan" },
+        sales: { table: "laporan_sales", label: "Sales Khusus" }
+      };
+
+      const params = new URLSearchParams(location.search);
+      let activeTab = TAB_MAP[params.get("tab")] ? params.get("tab") : "waste";
+
+      const filterDateInput = document.getElementById("filter-date");
+      const listContainer = document.getElementById("list-container");
+      const tabBtns = document.querySelectorAll(".tab-btn");
+
+      function updateTabUI() {
+        tabBtns.forEach((btn) => {
+          const isAct = btn.getAttribute("data-tab") === activeTab;
+          btn.classList.toggle("bg-white", isAct);
+          btn.classList.toggle("text-[#0F766E]", isAct);
+          btn.classList.toggle("shadow-sm", isAct);
+          btn.classList.toggle("text-slate-600", !isAct);
+        });
+      }
+
+      async function loadData() {
+        updateTabUI();
+        listContainer.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-6 flex items-center justify-center gap-2.5 text-sm text-slate-500">
+            <span class="tumpu-spinner-dark"></span>
+            <span>Memuat ${TAB_MAP[activeTab].label}...</span>
+          </div>
+        `;
+
+        try {
+          const sb = Tumpu.getSupabase();
+          let query = sb
+            .from(TAB_MAP[activeTab].table)
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(100);
+
+          if (!isAdmin) {
+            query = query.eq("user_id", user.id);
+          }
+
+          const selectedDate = filterDateInput.value;
+          if (selectedDate) {
+            const start = new Date(`${selectedDate}T00:00:00`);
+            const end = new Date(`${selectedDate}T23:59:59.999`);
+            query = query.gte("created_at", start.toISOString()).lte("created_at", end.toISOString());
+          }
+
+          const { data, error } = await query;
+          if (error) throw new Error(error.message);
+
+          if (!data || data.length === 0) {
+            listContainer.innerHTML = `
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-8 text-center">
+                <p class="text-sm font-semibold text-slate-700">Belum ada laporan ${TAB_MAP[activeTab].label}</p>
+                <p class="text-xs text-slate-500 mt-1">${selectedDate ? "Tidak ditemukan data pada tanggal yang dipilih." : "Laporan yang dikirim akan muncul di sini."}</p>
+              </div>
+            `;
+            return;
+          }
+
+          listContainer.innerHTML = data.map((row) => renderCard(activeTab, row)).join("");
+
+          // Bind foto preview modal
+          listContainer.querySelectorAll("[data-photo]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              Tumpu.openImageModal(btn.getAttribute("data-photo"), btn.getAttribute("data-caption") || "Bukti Foto");
+            });
+          });
+
+          // Bind tombol admin Setujui / Tolak
+          if (isAdmin) {
+            listContainer.querySelectorAll("[data-verify-action]").forEach((btn) => {
+              btn.addEventListener("click", async () => {
+                const id = btn.getAttribute("data-id");
+                const newStatus = btn.getAttribute("data-verify-action");
+                await updateVerificationStatus(id, newStatus, btn);
+              });
+            });
+          }
+        } catch (err) {
+          listContainer.innerHTML = `
+            <div class="bg-rose-50 rounded-2xl border border-rose-200 p-5 text-sm text-rose-700">
+              Gagal memuat data: ${Tumpu.escapeHtml(err.message)}
+            </div>
+          `;
+        }
+      }
+
+      async function updateVerificationStatus(id, newStatus, clickedBtn) {
+        const confirmMsg =
+          newStatus === "Disetujui"
+            ? "Setujui laporan ini?"
+            : "Tolak laporan ini?";
+        if (!confirm(confirmMsg)) return;
+
+        clickedBtn.disabled = true;
+        try {
+          const sb = Tumpu.getSupabase();
+          const { error } = await sb
+            .from(TAB_MAP[activeTab].table)
+            .update({
+              status_verifikasi: newStatus,
+              verified_by: profile.nama_lengkap || user.email,
+              verified_at: new Date().toISOString()
+            })
+            .eq("id", id);
+
+          if (error) throw new Error(error.message);
+
+          Tumpu.showToast(`Laporan berhasil diubah menjadi ${newStatus}.`, "success");
+          loadData();
+        } catch (err) {
+          Tumpu.showToast("Gagal memperbarui status: " + err.message, "error");
+          clickedBtn.disabled = false;
+        }
+      }
+
+      function renderCard(tab, row) {
+        const statusLower = (row.status_verifikasi || "Pending").toLowerCase();
+        const isPending = statusLower === "pending";
+        const isApproved = statusLower === "disetujui" || statusLower === "approved";
+        const isRejected = statusLower === "ditolak" || statusLower === "rejected";
+        let title = "";
+        let details = [];
+
+        if (tab === "waste") {
+          title = row.nama_barang || "Waste";
+          details = [
+            ["Kategori", row.kategori],
+            ["Jumlah", `${row.jumlah ?? "-"} ${row.satuan ?? ""}`],
+            ["Alasan", row.alasan]
+          ];
+        } else if (tab === "tf") {
+          title = `${row.jenis_tf ?? "TF"} — ${row.nama_barang ?? ""}`;
+          details = [
+            ["Kategori", row.kategori],
+            ["Jumlah", `${row.jumlah ?? "-"} ${row.satuan ?? ""}`],
+            ["Cabang", row.cabang_tujuan],
+            ["Status TF", row.status_tf]
+          ];
+          if (row.catatan) details.push(["Catatan", row.catatan]);
+        } else if (tab === "meal") {
+          title = `Meal ${row.jenis ?? ""}`;
+          details = [
+            ["Jumlah", `${row.jumlah ?? "-"} ${row.satuan ?? ""}`],
+            ["Keterangan", row.keterangan]
+          ];
+        } else if (tab === "sales") {
+          title = row.jenis_sales || "Sales Khusus";
+          const custLabel = row.jenis_sales === "KOL" ? "Akun KOL" : "Customer";
+          details = [
+            [custLabel, row.nama_customer],
+            ["Nominal", Tumpu.formatRupiah(row.nominal)],
+            ["Qty Paket", `${row.qty_paket ?? "-"} paket`]
+          ];
+          if (row.catatan) details.push(["Catatan", row.catatan]);
+        }
+
+        const photoBlock = row.foto_url
+          ? `<button type="button" data-photo="${Tumpu.escapeHtml(row.foto_url)}" data-caption="${Tumpu.escapeHtml(title)}" class="mt-3 w-full h-36 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 relative group">
+               <img src="${Tumpu.escapeHtml(row.foto_url)}" alt="Bukti" loading="lazy" class="w-full h-full object-cover" />
+               <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-semibold">Lihat Foto</span>
+             </button>`
+          : "";
+
+        let verifyMeta = "";
+        if (!isPending && (isApproved || isRejected)) {
+          const verifLabel = isApproved ? "Disetujui" : "Ditolak";
+          const verifColor = isApproved ? "text-emerald-700" : "text-rose-600";
+          const verifActor = row.verified_by ? Tumpu.escapeHtml(row.verified_by) : "Admin";
+          const verifTime = row.verified_at ? ` &bull; ${Tumpu.formatDateTime(row.verified_at)}` : "";
+          verifyMeta = `<p class="mt-2.5 pt-2.5 border-t border-slate-100 text-[11px] font-medium ${verifColor}">${verifLabel} oleh <strong>${verifActor}</strong>${verifTime}</p>`;
+        }
+
+        const adminActions =
+          isAdmin && isPending
+            ? `<div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+                 <button type="button" data-id="${row.id}" data-verify-action="Disetujui" class="tumpu-btn !min-h-[44px] bg-[#0F766E] hover:bg-[#115E59] text-white text-sm">
+                   Setujui
+                 </button>
+                 <button type="button" data-id="${row.id}" data-verify-action="Ditolak" class="tumpu-btn !min-h-[44px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm">
+                   Tolak
+                 </button>
+               </div>`
+            : verifyMeta;
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 animate-fade-up">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="text-sm font-extrabold text-slate-900 truncate">${Tumpu.escapeHtml(title)}</h2>
+                <p class="text-[11px] text-slate-500 mt-0.5">Oleh <strong>${Tumpu.escapeHtml(row.nama_pelapor || "-")}</strong> &bull; ${Tumpu.formatDateTime(row.created_at)}</p>
+              </div>
+              <div class="shrink-0">${Tumpu.getStatusBadge(row.status_verifikasi)}</div>
+            </div>
+
+            <dl class="mt-3 space-y-1.5 text-xs">
+              ${details
+                .map(
+                  ([k, v]) => `
+                    <div class="flex items-start justify-between gap-3">
+                      <dt class="text-slate-500 shrink-0">${Tumpu.escapeHtml(k)}</dt>
+                      <dd class="text-slate-800 font-semibold text-right break-words">${Tumpu.escapeHtml(v ?? "-")}</dd>
+                    </div>
+                  `
+                )
+                .join("")}
+            </dl>
+
+            ${photoBlock}
+            ${adminActions}
+          </article>
+        `;
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeTab = btn.getAttribute("data-tab");
+          const newUrl = new URL(location.href);
+          newUrl.searchParams.set("tab", activeTab);
+          history.replaceState(null, "", newUrl);
+          loadData();
+        });
+      });
+
+      filterDateInput.addEventListener("change", loadData);
+      document.getElementById("btn-today").addEventListener("click", () => {
+        filterDateInput.value = Tumpu.formatDateInputToday();
+        loadData();
+      });
+      document.getElementById("btn-all-dates").addEventListener("click", () => {
+        filterDateInput.value = "";
+        loadData();
+      });
+      document.getElementById("refresh-btn").addEventListener("click", loadData);
+
+      loadData();
+    })();
+  </script>
+</body>
+</html>
